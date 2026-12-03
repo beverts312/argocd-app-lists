@@ -1,0 +1,22 @@
+{
+  "name": "argocd-app-lists",
+  "version": "0.1.0",
+  "description": "Argo CD UI extension for saving named lists of applications and filtering to them",
+  "private": true,
+  "scripts": {
+    "build": "webpack --mode production",
+    "dev": "webpack --mode development --watch",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit",
+    "package": "npm run build && node scripts/package.js"
+  },
+  "devDependencies": {
+    "@types/react": "^16.14.60",
+    "@types/react-dom": "^16.9.24",
+    "ts-loader": "^9.5.1",
+    "typescript": "^5.5.4",
+    "vitest": "^2.0.5",
+    "webpack": "^5.94.0",
+    "webpack-cli": "^5.1.4"
+  }
+}
