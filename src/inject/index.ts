@@ -45,6 +45,7 @@ const CSS = `
 .al-chip{border:1px solid #bcc5cc;background:#f4f6f8;border-radius:12px;padding:2px 10px;cursor:pointer;font-size:13px}
 .al-chip.on{background:#44505f;color:#fff;border-color:#44505f}
 .app-lists-btn{cursor:pointer;border:1px solid #bcc5cc;background:#fff;border-radius:3px;padding:0 6px;font-size:12px;margin-left:6px}
+.app-lists-btn.al-float{position:absolute;top:6px;right:6px;margin:0;z-index:2}
 .al-pop{position:fixed;z-index:1001;background:#fff;border:1px solid #bcc5cc;border-radius:4px;box-shadow:0 2px 10px rgba(0,0,0,.25);padding:8px;min-width:200px;font-size:13px}
 .al-pop label{display:block;padding:2px 0;cursor:pointer}
 .al-pop input[type=text]{width:100%;box-sizing:border-box;margin-top:6px}
@@ -120,6 +121,14 @@ const processEntries = () => {
         e.stopPropagation();
         openPopover(btn, app);
       });
+      if (entry.tagName !== 'TR') {
+        // Overlay on the card's corner instead of flowing below it.
+        if (window.getComputedStyle(entry).position === 'static') {
+          entry.style.position = 'relative';
+          entry.dataset.alPositioned = '1';
+        }
+        btn.classList.add('al-float');
+      }
       entry.appendChild(btn);
     }
     const display = list && !isMember(list, app) ? 'none' : '';
@@ -182,6 +191,10 @@ const teardown = () => {
     const entry = btn.closest<HTMLElement>(ENTRY_SELECTOR);
     if (entry) {
       entry.style.display = '';
+      if (entry.dataset.alPositioned) {
+        entry.style.position = '';
+        delete entry.dataset.alPositioned;
+      }
     }
     btn.remove();
   });
