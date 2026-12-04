@@ -9,12 +9,19 @@ Argo CD UI extension for saving named lists of applications and filtering the Ap
 
 Lists are stored in the browser's `localStorage` (per user, per browser, not shared). Use export/import to move them.
 
+## Two ways to run it
+
+The same injected UI ships as an Argo CD extension and as a Chrome extension. Pick one; if both are installed, whichever loads first runs and the other does nothing.
+
+- **Argo CD extension** (everyone on the instance, installed by an admin): see Build below. Lists live in `localStorage` and the injected UI is toggled on the App Lists page.
+- **Chrome extension** (per person, no cluster change): load `dist/chrome` unpacked (chrome://extensions, Developer mode) or the `app-lists-chrome.zip` release asset. Open your Argo CD, click the extension icon and choose "Enable on this site"; Chrome asks for access to that host only. Lists live in `chrome.storage.local` (not shared with the Argo extension's lists) and the popup can delete them. There is no rename/export/import page in this build.
+
 ## Build
 
 ```sh
 npm install
 npm test
-npm run package   # dist/app-lists.tar.gz, layout resources/extension-app-lists.js
+npm run package   # dist/app-lists.tar.gz (Argo) and dist/app-lists-chrome.zip (Chrome, unpacked in dist/chrome)
 ```
 
 Install with the init container in `manifests/helm-values.yaml`.

@@ -31,6 +31,12 @@ export class ListStore {
 
   constructor(private storage: () => KV | null) {}
 
+  /** Swaps the backing storage, e.g. chrome.storage in the browser extension. */
+  useStorage(storage: () => KV | null) {
+    this.storage = storage;
+    this.notify();
+  }
+
   all(): AppList[] {
     try {
       const raw = this.storage()?.getItem(STORAGE_KEY);

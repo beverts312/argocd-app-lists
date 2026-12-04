@@ -234,6 +234,13 @@ const schedule = () => {
 };
 
 export const startInjector = () => {
+  // The Argo extension and the browser extension can both be installed; the first one wins.
+  // A DOM marker is used because the two run in different JS worlds.
+  const root = document.documentElement;
+  if (root.dataset.appListsStarted) {
+    return;
+  }
+  root.dataset.appListsStarted = '1';
   const fromUrl = activeListId(window.location.search);
   active = fromUrl || getSession();
   new MutationObserver(schedule).observe(document.body, {childList: true, subtree: true});

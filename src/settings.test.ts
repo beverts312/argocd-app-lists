@@ -36,3 +36,11 @@ describe('Settings', () => {
     expect(s.enabled()).toBe(false);
   });
 });
+
+describe('Settings.forceEnabled', () => {
+  it('reports enabled regardless of storage', () => {
+    const s = new Settings(() => memory());
+    s.forceEnabled();
+    expect(s.enabled()).toBe(true);
+  });
+});

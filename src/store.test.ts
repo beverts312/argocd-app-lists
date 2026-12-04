@@ -83,3 +83,16 @@ describe('ListStore', () => {
     expect(() => b.importJson('nope')).toThrow();
   });
 });
+
+describe('ListStore.useStorage', () => {
+  it('reads from the new storage and notifies', () => {
+    const store = fresh();
+    store.create('old');
+    const fn = vi.fn();
+    store.subscribe(fn);
+    const other = memory();
+    store.useStorage(() => other);
+    expect(store.all()).toEqual([]);
+    expect(fn).toHaveBeenCalledTimes(1);
+  });
+});

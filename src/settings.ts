@@ -5,10 +5,20 @@ type KV = Pick<Storage, 'getItem' | 'setItem'>;
 /** Whether the injected Applications page UI is on. Off unless explicitly enabled. */
 export class Settings {
   private listeners = new Set<() => void>();
+  private forced = false;
 
   constructor(private storage: () => KV | null) {}
 
+  /** Always report enabled; used by the browser extension, where enabling a site is the opt-in. */
+  forceEnabled() {
+    this.forced = true;
+    this.notify();
+  }
+
   enabled(): boolean {
+    if (this.forced) {
+      return true;
+    }
     try {
       return this.storage()?.getItem(ENABLED_KEY) === 'true';
     } catch {
