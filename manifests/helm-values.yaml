@@ -1,14 +1,14 @@
 # Merge into the argo-cd Helm chart values (Argo CD 3.x).
-# URLs below point at the v0.1.0 GitHub release assets; bump both when releasing a new version.
+# URLs below point at the v0.2.0 GitHub release assets; bump both when releasing a new version.
 server:
   initContainers:
     - name: extension-app-lists
       image: quay.io/argoprojlabs/argocd-extension-installer:v0.0.8
       env:
         - name: EXTENSION_URL
-          value: https://github.com/beverts312/argocd-app-lists/releases/download/v0.1.0/app-lists.tar.gz
+          value: https://github.com/beverts312/argocd-app-lists/releases/download/v0.2.0/app-lists.tar.gz
         - name: EXTENSION_CHECKSUM_URL
-          value: https://github.com/beverts312/argocd-app-lists/releases/download/v0.1.0/app-lists.tar.gz.sha256
+          value: https://github.com/beverts312/argocd-app-lists/releases/download/v0.2.0/app-lists.tar.gz.sha256
       volumeMounts:
         - name: extensions
           mountPath: /tmp/extensions/
