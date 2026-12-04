@@ -1,6 +1,6 @@
 {
   "name": "argocd-app-lists",
-  "version": "0.3.0",
+  "version": "0.3.1",
   "description": "Argo CD UI extension for saving named lists of applications and filtering to them",
   "private": true,
   "scripts": {
