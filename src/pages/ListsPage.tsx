@@ -1,5 +1,6 @@
 import * as React from 'react';
 import {store} from '../store';
+import {settings} from '../settings';
 
 const useLists = () => {
   const [, tick] = React.useState(0);
@@ -7,8 +8,15 @@ const useLists = () => {
   return store.all();
 };
 
+const useEnabled = () => {
+  const [, tick] = React.useState(0);
+  React.useEffect(() => settings.subscribe(() => tick(n => n + 1)), []);
+  return settings.enabled();
+};
+
 export const ListsPage = () => {
   const lists = useLists();
+  const enabled = useEnabled();
   const [name, setName] = React.useState('');
   const [json, setJson] = React.useState('');
   const [error, setError] = React.useState('');
@@ -26,6 +34,12 @@ export const ListsPage = () => {
   return (
     <div style={{padding: 20, maxWidth: 800}}>
       <h3>Application lists</h3>
+      <label style={{display: 'block', margin: '12px 0'}}>
+        <input type='checkbox' checked={enabled} onChange={e => settings.setEnabled(e.target.checked)} /> Show lists on the Applications page
+        <div style={{color: '#6d7f8b', fontSize: 12}}>
+          Adds the "+ List" buttons and the lists bar to /applications. Off by default; this page works either way.
+        </div>
+      </label>
       <p>
         Add apps to lists with the "+ List" button on the <a href='/applications'>Applications</a> page, then pick a list in the bar at the bottom.
         Lists are stored in this browser only.

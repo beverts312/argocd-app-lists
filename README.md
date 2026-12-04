@@ -2,6 +2,7 @@
 
 Argo CD UI extension for saving named lists of applications and filtering the Applications page to one.
 
+- **Off by default.** Tick "Show lists on the Applications page" on the App Lists page (sidebar) to turn on the two injected pieces below; untick to remove them. The setting is per browser.
 - **"+ List" button** on every app tile/row: tick the lists the app belongs to, or type a name and press Enter to create one.
 - **Lists bar** (bottom of `/applications`): click a list to show only its apps, "All" to clear. The active list is mirrored in the URL as `?appList=<id>` and survives Argo's own filter changes.
 - **App Lists page** (sidebar, `/app-lists`): rename, delete, remove members, export/import JSON. This page uses the official extension API, so it keeps working even if the injected UI breaks.

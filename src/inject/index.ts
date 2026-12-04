@@ -1,4 +1,5 @@
 import {AppRef, store} from '../store';
+import {settings} from '../settings';
 import {activeListId, appFromHref, isMember, withList} from '../filter';
 import {APP_ENTRY, APP_LINK, isApplicationsListPath} from './selectors';
 
@@ -172,7 +173,25 @@ const syncUrl = () => {
   }
 };
 
+/** Removes everything the injector added and unhides entries it hid. */
+const teardown = () => {
+  document.getElementById(BAR_ID)?.remove();
+  document.getElementById('app-lists-style')?.remove();
+  closePopover();
+  document.querySelectorAll<HTMLElement>('.app-lists-btn').forEach(btn => {
+    const entry = btn.closest<HTMLElement>(ENTRY_SELECTOR);
+    if (entry) {
+      entry.style.display = '';
+    }
+    btn.remove();
+  });
+};
+
 const run = () => {
+  if (!settings.enabled()) {
+    teardown();
+    return;
+  }
   const onList = isApplicationsListPath(window.location.pathname);
   if (onList) {
     // Argo rewrites the query string on its own filter changes; keep our list param in step.
@@ -212,5 +231,6 @@ export const startInjector = () => {
     }
   });
   store.subscribe(schedule);
+  settings.subscribe(schedule);
   schedule();
 };
