@@ -25,3 +25,12 @@ export const withList = (search: string, id: string | null): string => {
 };
 
 export const isMember = (list: AppList, app: AppRef): boolean => list.apps.some(a => appKey(a) === appKey(app));
+
+const escapeRegex = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
+/**
+ * Regex for Argo's regex search that matches exactly the apps in `list` by name. Argo also tests the
+ * namespace against it, so an app literally named like the namespace (e.g. "argocd") would match
+ * everything in that namespace. An empty list gets a pattern that matches nothing.
+ */
+export const namesRegex = (list: AppList): string => (list.apps.length ? `^(${list.apps.map(a => escapeRegex(a.name)).join('|')})$` : '(?!)');

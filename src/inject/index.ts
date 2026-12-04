@@ -1,7 +1,7 @@
-import {AppRef, store} from '../store';
+import {AppList, AppRef, store} from '../store';
 import {settings} from '../settings';
-import {activeListId, appFromHref, isMember, withList} from '../filter';
-import {APP_ENTRY, APP_LINK, isApplicationsListPath} from './selectors';
+import {activeListId, appFromHref, isMember, namesRegex, withList} from '../filter';
+import {APP_ENTRY, APP_LINK, REGEX_TOGGLE, SEARCH_INPUT, isApplicationsListPath} from './selectors';
 
 const BAR_ID = 'app-lists-bar';
 const SESSION_KEY = 'argocd-app-lists.active';
@@ -9,6 +9,8 @@ const ENTRY_SELECTOR = APP_ENTRY.join(',');
 
 let active: string | null = null;
 let warned = false;
+let applied = ''; // what we last pushed into Argo's search, so we only drive it on change
+const REGEX_PREF_KEY = 'argocd-app-lists.regexWasOn';
 
 const getSession = (): string | null => {
   try {
@@ -102,9 +104,8 @@ const openPopover = (anchor: HTMLElement, app: AppRef) => {
 
 const entryOf = (link: Element): HTMLElement | null => link.closest<HTMLElement>(ENTRY_SELECTOR);
 
-/** Adds the add-to-list button to each app entry and hides non-members of the active list. */
+/** Adds the add-to-list button to each app entry. */
 const processEntries = () => {
-  const list = active ? store.get(active) : undefined;
   const seen = new Set<HTMLElement>();
   document.querySelectorAll<HTMLAnchorElement>(APP_LINK).forEach(link => {
     const app = appFromHref(link.getAttribute('href'));
@@ -130,10 +131,6 @@ const processEntries = () => {
         btn.classList.add('al-float');
       }
       entry.appendChild(btn);
-    }
-    const display = list && !isMember(list, app) ? 'none' : '';
-    if (entry.style.display !== display) {
-      entry.style.display = display;
     }
   });
   if (!seen.size && !warned && document.querySelector(APP_LINK)) {
@@ -182,8 +179,70 @@ const syncUrl = () => {
   }
 };
 
-/** Removes everything the injector added and unhides entries it hid. */
+const getRegexWasOn = (): boolean | null => {
+  try {
+    const v = window.sessionStorage.getItem(REGEX_PREF_KEY);
+    return v === null ? null : v === 'true';
+  } catch {
+    return null;
+  }
+};
+
+const setRegexWasOn = (v: boolean | null) => {
+  try {
+    v === null ? window.sessionStorage.removeItem(REGEX_PREF_KEY) : window.sessionStorage.setItem(REGEX_PREF_KEY, String(v));
+  } catch {
+    // sessionStorage unavailable; the regex preference is just not restored afterwards
+  }
+};
+
+/** Types into Argo's search box the way a user would, so its own onChange handlers run. */
+const setSearch = (value: string) => {
+  const input = document.querySelector<HTMLInputElement>(SEARCH_INPUT);
+  const setter = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')?.set;
+  if (!input || !setter) {
+    return;
+  }
+  setter.call(input, value);
+  input.dispatchEvent(new Event('input', {bubbles: true}));
+};
+
+/**
+ * Filters by driving Argo's own regex search rather than hiding cards: Argo only renders part of the
+ * app list, so a member whose card isn't in the DOM could never be shown by hiding the others.
+ * The user's regex-search preference is remembered and put back when the list is cleared.
+ */
+const applyFilter = (list: AppList | undefined) => {
+  const toggle = document.querySelector<HTMLButtonElement>(REGEX_TOGGLE);
+  if (!toggle || !document.querySelector(SEARCH_INPUT)) {
+    return; // toolbar not mounted yet; retried on the next DOM change
+  }
+  const sig = list ? `${list.id}:${namesRegex(list)}` : '';
+  if (sig === applied) {
+    return;
+  }
+  const pressed = toggle.getAttribute('aria-pressed') === 'true';
+  if (list) {
+    if (getRegexWasOn() === null) {
+      setRegexWasOn(pressed);
+    }
+    if (!pressed) {
+      toggle.click();
+    }
+    setSearch(namesRegex(list));
+  } else if (getRegexWasOn() !== null) {
+    setSearch('');
+    if (!getRegexWasOn() && pressed) {
+      toggle.click();
+    }
+    setRegexWasOn(null);
+  }
+  applied = sig;
+};
+
+/** Removes everything the injector added. */
 const teardown = () => {
+  applyFilter(undefined);
   document.getElementById(BAR_ID)?.remove();
   document.getElementById('app-lists-style')?.remove();
   closePopover();
@@ -213,7 +272,10 @@ const run = () => {
     }
     ensureStyle();
     processEntries();
+    applyFilter(active ? store.get(active) : undefined);
     syncUrl();
+  } else {
+    applied = ''; // Argo's search is remounted when we come back, so reapply then
   }
   renderBar();
 };

@@ -30,6 +30,6 @@ Install with the init container in `manifests/helm-values.yaml`.
 
 Argo CD has no extension point inside the Applications page, so the lists bar and "+ List" buttons are injected into the DOM. All DOM assumptions are in `src/inject/selectors.ts`; if an Argo CD upgrade changes the markup, update that file. The bar is `position: fixed` on `document.body` so React re-renders don't remove it.
 
-Filtering is done client-side by hiding non-member cards/rows, because Argo's native URL filters cannot express an arbitrary set of app names. With pagination or very large app counts, hidden entries only cover what is rendered.
+Filtering drives Argo's own regex search: picking a list turns regex search on and sets the search to `^(app1|app2|...)$`, so Argo filters every app (it only renders part of the list, so hiding cards could not work). Your regex-search preference is restored when you pick "All". While a list is active it owns the search box. An app named exactly like its namespace (e.g. `argocd`) would also match every app in that namespace, because Argo tests the namespace against the pattern too.
 
 Not yet verified against a live Argo CD: the selectors in `selectors.ts` are best guesses for 3.x and need checking in a real cluster (see the spike step in the plan).
